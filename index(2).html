@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08080b">
+<title>VidTap — Video Downloader</title>
+<style>
+:root{--pink:#ff176d;--blue:#19b8ff;--purple:#914bff;--bg:#08080b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{height:75px;display:flex;align-items:center;padding:0 18px}
+.menu{border:0;color:white;font-size:25px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple),var(--pink));cursor:pointer}
+.brand{font-size:36px;font-weight:800;letter-spacing:1px;text-align:center;margin:35px 0 0;background:linear-gradient(90deg,var(--blue),var(--purple),var(--pink));background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero{width:min(76vw,360px);aspect-ratio:1;border-radius:50%;border:5px solid transparent;background:linear-gradient(#081012,#081012) padding-box,linear-gradient(135deg,var(--blue),var(--purple),var(--pink)) border-box;margin:100px auto 0;display:grid;place-items:center;box-shadow:0 0 32px #ff176d22}
+.mascot{font-size:clamp(100px,28vw,170px);filter:drop-shadow(0 10px 18px #000)}
+.action{margin:95px auto 35px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.download-icon{height:76px;width:76px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--blue),var(--purple),var(--pink));color:#fff;font-size:38px;cursor:pointer}
+.action strong{letter-spacing:3px;font-size:23px;background:linear-gradient(90deg,var(--blue),var(--purple),var(--pink));background-clip:text;-webkit-background-clip:text;color:transparent}
+.panel{width:min(92%,480px);margin:0 auto 45px;padding:20px;border:1px solid #ffffff1c;border-radius:20px;background:#111116}
+h2{font-size:20px;margin:0 0 14px}
+label{display:block;color:#b8b8c5;font-size:13px;margin-bottom:8px}
+.inputrow{display:flex;gap:8px}
+input{min-width:0;flex:1;background:#08080b;border:1px solid #393944;border-radius:12px;color:#fff;padding:14px;font-size:15px;outline:none}
+input:focus{border-color:var(--pink)}
+button.secondary{border:0;border-radius:12px;padding:0 15px;background:#292331;color:white;font-weight:700;cursor:pointer}
+.primary{width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;color:#fff;font-size:16px;font-weight:700;background:linear-gradient(100deg,var(--purple),var(--pink));cursor:pointer}
+.status{font-size:13px;line-height:1.5;color:#c9c9d3;margin:13px 0 0;min-height:20px}
+.note{font-size:12px;color:#92929f;line-height:1.55;margin-top:14px}
+.drawer{display:none;position:fixed;inset:0;background:#000b;z-index:5}
+.drawer.open{display:block}
+.drawerbox{width:260px;height:100%;background:#121218;padding:24px}
+.drawerbox h3{background:linear-gradient(90deg,var(--blue),var(--pink));background-clip:text;-webkit-background-clip:text;color:transparent}
+.drawerbox p{color:#ddd;padding:12px 0;border-bottom:1px solid #ffffff15}
+footer{text-align:center;color:#777;font-size:12px;padding:0 15px 25px}
+@media(min-height:850px){.hero{margin-top:105px}.action{margin-top:100px}}
+</style>
+</head>
+<body>
+<header><button class="menu" id="menuBtn" aria-label="Open menu">☰</button></header>
+<div class="brand">VidTap</div>
+<div class="hero" aria-label="VidTap mascot"><div class="mascot">🐹</div></div>
+<div class="action">
+<button class="download-icon" onclick="document.getElementById('videoLink').focus()" aria-label="Add video link">⬇</button>
+<strong>VIDEOS</strong>
+</div>
+<section class="panel">
+<h2>Download a video</h2>
+<label for="videoLink">Paste your TikTok video link</label>
+<div class="inputrow">
+<input id="videoLink" type="url" placeholder="https://www.tiktok.com/@.../video/..." autocomplete="off">
+<button class="secondary" id="pasteBtn">Paste</button>
+</div>
+<button class="primary" id="openBtn">Open video & download options</button>
+<button class="primary" id="copyBtn" style="background:#292331">Copy video link</button>
+<p class="status" id="status" aria-live="polite">Paste a video link to get started.</p>
+<p class="note">VidTap opens the original TikTok video. If the creator allows downloads, use TikTok’s Share → Save video option. Some videos do not allow downloading. Respect creators’ rights and privacy.</p>
+</section>
+<div class="drawer" id="drawer"><div class="drawerbox"><button class="secondary" id="closeBtn">Close ✕</button><h3>VidTap Menu</h3><p>Home</p><p>How to download</p><p>About VidTap</p></div></div>
+<footer>VidTap • Use videos only with permission. Not affiliated with TikTok.</footer>
+<script>
+const link=document.getElementById('videoLink');
+const statusBox=document.getElementById('status');
+function validLink(){
+  const value=link.value.trim();
+  if(!value){statusBox.textContent='Please paste a TikTok video link first.';return null;}
+  try{
+    const u=new URL(value);
+    if(!['tiktok.com','www.tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com'].includes(u.hostname) && !u.hostname.endsWith('.tiktok.com')){
+      statusBox.textContent='Please enter a valid TikTok link.';return null;
+    }
+    return u.href;
+  }catch(e){statusBox.textContent='That link does not look valid. Please check it.';return null;}
+}
+document.getElementById('pasteBtn').onclick=async()=>{
+  try{link.value=await navigator.clipboard.readText();statusBox.textContent='Link pasted. Tap Open video & download options.';}
+  catch(e){statusBox.textContent='Clipboard access is blocked. Press and hold the box, then choose Paste.';}
+};
+document.getElementById('copyBtn').onclick=async()=>{
+  const value=validLink();if(!value)return;
+  try{await navigator.clipboard.writeText(value);statusBox.textContent='Video link copied.';}
+  catch(e){link.select();statusBox.textContent='Select the link and copy it from your phone menu.';}
+};
+document.getElementById('openBtn').onclick=()=>{
+  const value=validLink();if(!value)return;
+  statusBox.textContent='Opening TikTok. Use Share → Save video if that option is available.';
+  window.open(value,'_blank','noopener,noreferrer');
+};
+document.getElementById('menuBtn').onclick=()=>document.getElementById('drawer').classList.add('open');
+document.getElementById('closeBtn').onclick=()=>document.getElementById('drawer').classList.remove('open');
+document.getElementById('drawer').onclick=e=>{if(e.target.id==='drawer')e.currentTarget.classList.remove('open')};
+</script>
+</body>
+</html>
